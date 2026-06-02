@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accrediation Documents</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-green-50 min-h-screen p-6">
+
+<!-- Header -->
+<header class="bg-green-600 text-white p-4 shadow mb-6">
+  <div class="max-w-6xl mx-auto flex justify-between items-center">
+    <h1 class="text-2xl font-bold">Accreditation Documents</h1>
+    <a href="dashboard.html" class="bg-white text-green-600 px-3 py-1 rounded hover:bg-green-100">Back to Dashboard</a>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto">
+
+  <!-- Search & Add Document -->
+  <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
+    <input type="text" id="searchInput" placeholder="Search documents..." class="border rounded px-3 py-2 w-full md:w-1/2" onkeyup="filterDocuments()">
+    <button class="bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700" onclick="showAddForm()">Add Document</button>
+  </div>
+
+  <!-- Documents Table -->
+  <div class="bg-white rounded-xl shadow p-6 overflow-x-auto">
+    <table class="w-full table-auto border-collapse">
+      <thead>
+        <tr class="bg-green-100">
+          <th class="border px-4 py-2 text-left">Title</th>
+          <th class="border px-4 py-2 text-left">Description</th>
+          <th class="border px-4 py-2 text-left">Type</th>
+          <th class="border px-4 py-2 text-left">Category</th>
+          <th class="border px-4 py-2 text-left">Uploaded By</th>
+          <th class="border px-4 py-2 text-left">Upload Timestamp</th>
+          <th class="border px-4 py-2 text-left">Status</th>
+          <th class="border px-4 py-2 text-left">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="documentList">
+        <!-- Documents will render here -->
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- Add / Edit Modal Form -->
+<div id="formModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+  <div class="bg-white p-6 rounded-xl shadow-lg w-full max-w-lg relative">
+    <h2 id="formTitle" class="text-xl font-bold mb-4 text-green-600">Add Document - Area I</h2>
+    <form id="documentForm" onsubmit="submitDocument(event)" class="space-y-3">
+      <input type="text" id="docTitle" placeholder="Title" class="border rounded px-3 py-2 w-full" required>
+      <textarea id="docDescription" placeholder="Description" class="border rounded px-3 py-2 w-full" required></textarea>
+
+      <!-- Dropdown for Type -->
+      <select id="docType" class="border rounded px-3 py-2 w-full" required>
+        <option value="" disabled>Select Type</option>
+        <option value="Policy">Policy</option>
+        <option value="Procedure">Procedure</option>
+        <option value="Guideline">Guideline</option>
+      </select>
+
+      <!-- Dropdown for Category -->
+      <select id="docCategory" class="border rounded px-3 py-2 w-full" required>
+        <option value="" disabled>Select Category</option>
+        <option value="QA">QA</option>
+        <option value="Accreditation">Accreditation</option>
+        <option value="ISO">ISO</option>
+      </select>
+
+      <!-- Dropdown for Uploaded By -->
+      <select id="docUploadedBy" class="border rounded px-3 py-2 w-full" required>
+        <option value="" disabled>Uploaded By</option>
+        <option value="QA Director">QA Director</option>
+        <option value="QA Staff">QA Staff</option>
+        <option value="Program Coordinator">Program Coordinator</option>
+      </select>
+
+      <select id="docStatus" class="border rounded px-3 py-2 w-full" required>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+      <input type="file" id="docFile" class="border rounded px-3 py-2 w-full" accept=".pdf">
+
+      <div class="flex justify-end gap-2 mt-2">
+        <button type="submit" id="submitBtn" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Add</button>
+        <button type="button" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600" onclick="closeForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Area I documents
+let areaIDocuments = [];
+let editIndex = null; // Track editing document
+
+// Render documents
+function renderDocuments(documents = areaIDocuments) {
+  const tableBody = document.getElementById('documentList');
+  tableBody.innerHTML = "";
+
+  documents.forEach((doc, index) => {
+    const tr = document.createElement('tr');
+    tr.className = index % 2 === 0 ? "bg-green-50" : "";
+
+    tr.innerHTML = `
+      <td class="border px-4 py-2"><a href="${doc.fileURL}" target="_blank" class="text-blue-600 underline">${doc.title}</a></td>
+      <td class="border px-4 py-2">${doc.description}</td>
+      <td class="border px-4 py-2">${doc.type}</td>
+      <td class="border px-4 py-2">${doc.category}</td>
+      <td class="border px-4 py-2">${doc.uploaded_by}</td>
+      <td class="border px-4 py-2">${doc.upload_timestamp}</td>
+      <td class="border px-4 py-2">${doc.status}</td>
+      <td class="border px-4 py-2 flex gap-2">
+        <a href="${doc.fileURL}" download class="bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600">Download</a>
+        <button onclick="editDocument(${index})" class="bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600">Edit</button>
+        <button onclick="deleteDocument(${index})" class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Delete</button>
+      </td>
+    `;
+
+    tableBody.appendChild(tr);
+  });
+}
+
+// Search functionality
+function filterDocuments() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = areaIDocuments.filter(doc => 
+    doc.title.toLowerCase().includes(query) ||
+    doc.description.toLowerCase().includes(query) ||
+    doc.type.toLowerCase().includes(query) ||
+    doc.category.toLowerCase().includes(query) ||
+    doc.uploaded_by.toLowerCase().includes(query)
+  );
+  renderDocuments(filtered);
+}
+
+// Show Add Form
+function showAddForm() {
+  editIndex = null; // Ensure not editing
+  document.getElementById('formTitle').innerText = "Add Document - Area I";
+  document.getElementById('submitBtn').innerText = "Add";
+
+  // Clear form fields
+  document.getElementById('documentForm').reset();
+  document.getElementById('docFile').value = "";
+
+  // Show modal
+  document.getElementById('formModal').classList.remove('hidden');
+  document.getElementById('formModal').classList.add('flex');
+}
+
+// Show Edit Form
+function editDocument(index) {
+  editIndex = index;
+  const doc = areaIDocuments[index];
+
+  document.getElementById('formTitle').innerText = "Edit Document - Area I";
+  document.getElementById('submitBtn').innerText = "Update";
+
+  document.getElementById('docTitle').value = doc.title;
+  document.getElementById('docDescription').value = doc.description;
+  document.getElementById('docType').value = doc.type;
+  document.getElementById('docCategory').value = doc.category;
+  document.getElementById('docUploadedBy').value = doc.uploaded_by;
+  document.getElementById('docStatus').value = doc.status;
+
+  // Show modal
+  document.getElementById('formModal').classList.remove('hidden');
+  document.getElementById('formModal').classList.add('flex');
+}
+
+// Close Form
+function closeForm() {
+  document.getElementById('formModal').classList.add('hidden');
+  document.getElementById('formModal').classList.remove('flex');
+  document.getElementById('documentForm').reset();
+  editIndex = null;
+}
+
+// Submit Add/Edit Document
+function submitDocument(e) {
+  e.preventDefault();
+
+  const title = document.getElementById('docTitle').value;
+  const description = document.getElementById('docDescription').value;
+  const type = document.getElementById('docType').value;
+  const category = document.getElementById('docCategory').value;
+  const uploaded_by = document.getElementById('docUploadedBy').value;
+  const status = document.getElementById('docStatus').value;
+  const fileInput = document.getElementById('docFile');
+  const fileURL = fileInput.files[0] ? URL.createObjectURL(fileInput.files[0]) : (editIndex !== null ? areaIDocuments[editIndex].fileURL : "#");
+  const upload_timestamp = new Date().toLocaleString();
+
+  const newDoc = { title, description, type, category, uploaded_by, status, fileURL, upload_timestamp };
+
+  if (editIndex !== null) {
+    // Keep original upload timestamp
+    newDoc.upload_timestamp = areaIDocuments[editIndex].upload_timestamp;
+    areaIDocuments[editIndex] = newDoc;
+  } else {
+    areaIDocuments.push(newDoc);
+  }
+
+  closeForm();
+  renderDocuments();
+}
+
+// Delete
+function deleteDocument(index) {
+  if(confirm("Are you sure you want to delete this document?")) {
+    areaIDocuments.splice(index, 1);
+    renderDocuments();
+  }
+}
+
+// Initial render
+renderDocuments();
+</script>
+
+</body>
+</html>

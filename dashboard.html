@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CBSUA QA DocHub Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 flex min-h-screen font-sans">
+
+<!-- Sidebar -->
+<aside class="w-64 bg-green-600 text-white flex flex-col fixed inset-y-0 left-0 shadow-lg">
+
+    <!-- Logo -->
+    <div class="p-6 text-2xl font-bold text-center border-b border-green-500">
+        CBSUA QA DocHub
+    </div>
+
+    <!-- Welcome -->
+    <div class="p-4 border-b border-green-500">
+        <span class="font-semibold">Welcome, Administrator!</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-4 space-y-2">
+        <a href="#" class="block py-2 px-4 rounded bg-green-800 hover:bg-green-700">
+            Dashboard
+        </a>
+
+        <a href="college.html" class="block py-2 px-4 rounded hover:bg-green-700">
+            Colleges
+        </a>
+
+        <a href="programs.html" class="block py-2 px-4 rounded hover:bg-green-700">
+            Programs
+        </a>
+
+        <a href="accreditation.html" class="block py-2 px-4 rounded hover:bg-green-700">
+            Accreditation
+        </a>
+
+       
+    </nav>
+
+    <!-- Logout -->
+    <div class="p-4 border-t border-green-500">
+        <button onclick="logout()"
+            class="w-full bg-red-600 hover:bg-red-700 py-2 rounded font-medium">
+            Logout
+        </button>
+    </div>
+
+</aside>
+
+<!-- Main Content -->
+<main class="flex-1 ml-64 p-8">
+
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-800">
+            Dashboard Overview
+        </h1>
+        <p class="text-gray-500">
+            CBSUA Quality Assurance Document Hub
+        </p>
+    </div>
+
+    <!-- Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+
+        <!-- Users -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center gap-4">
+                <div class="bg-green-100 p-4 rounded-full text-2xl">
+                    👤
+                </div>
+                <div>
+                    <p class="text-gray-500">Users</p>
+                    <h2 id="usersCount" class="text-3xl font-bold text-green-600">
+                        0
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colleges -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center gap-4">
+                <div class="bg-green-100 p-4 rounded-full text-2xl">
+                    🏫
+                </div>
+                <div>
+                    <p class="text-gray-500">Colleges</p>
+                    <h2 id="collegesCount" class="text-3xl font-bold text-green-600">
+                        0
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Programs -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <div class="flex items-center gap-4">
+                <div class="bg-green-100 p-4 rounded-full text-2xl">
+                    📚
+                </div>
+                <div>
+                    <p class="text-gray-500">Programs</p>
+                    <h2 id="programsCount" class="text-3xl font-bold text-green-600">
+                        0
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Dashboard Summary -->
+   
+
+    <!-- Image Section -->
+    <div class="bg-white rounded-xl shadow-lg p-4">
+        <img
+            src="cbsua.jpg"
+            alt="CBSUA"
+            class="w-full rounded-lg object-cover"
+            onerror="this.src='https://placehold.co/1200x500?text=CBSUA+QA+DocHub';">
+    </div>
+
+</main>
+
+<script>
+
+/*
+-------------------------------------------------
+DEMO DATA
+Remove this section if your other pages
+already save data into localStorage.
+-------------------------------------------------
+*/
+
+if (!localStorage.getItem("users")) {
+    localStorage.setItem("users", JSON.stringify([
+        {id:1,name:"Administrator"},
+        {id:2,name:"User 1"},
+        {id:3,name:"User 2"}
+    ]));
+}
+
+if (!localStorage.getItem("colleges")) {
+    localStorage.setItem("colleges", JSON.stringify([
+        {id:1,name:"College of Agriculture"},
+        {id:2,name:"College of Education"},
+        {id:3,name:"College of Engineering"}
+    ]));
+}
+
+if (!localStorage.getItem("programs")) {
+    localStorage.setItem("programs", JSON.stringify([
+        {id:1,name:"BSIT"},
+        {id:2,name:"BS Agriculture"},
+        {id:3,name:"BSEd"},
+        {id:4,name:"BS Engineering"}
+    ]));
+}
+
+/*
+-------------------------------------------------
+LOAD DASHBOARD COUNTS
+-------------------------------------------------
+*/
+
+function loadDashboard() {
+
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+    const colleges = JSON.parse(localStorage.getItem("colleges")) || [];
+    const programs = JSON.parse(localStorage.getItem("programs")) || [];
+
+    document.getElementById("usersCount").textContent = users.length;
+    document.getElementById("collegesCount").textContent = colleges.length;
+    document.getElementById("programsCount").textContent = programs.length;
+
+    document.getElementById("summaryUsers").textContent = users.length;
+    document.getElementById("summaryColleges").textContent = colleges.length;
+    document.getElementById("summaryPrograms").textContent = programs.length;
+}
+
+loadDashboard();
+
+/*
+-------------------------------------------------
+LOGOUT
+-------------------------------------------------
+*/
+
+function logout() {
+
+    const confirmed = confirm(
+        "Are you sure you want to logout?"
+    );
+
+    if (confirmed) {
+
+        // Optional:
+        // localStorage.clear();
+
+        window.location.href = "loginform.html";
+    }
+}
+
+</script>
+
+</body>
+</html>

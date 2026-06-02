@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Programs</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-blue-50 p-6">
+
+<h1 class="text-2xl font-bold mb-4">Programs</h1>
+
+<button onclick="addItem()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
++ Add Program
+</button>
+
+<input id="search" onkeyup="search()" placeholder="Search..."
+class="border p-2 w-full mb-4">
+
+<table class="w-full bg-white shadow rounded">
+<thead>
+<tr class="bg-blue-200">
+<th class="p-2">Name</th>
+<th class="p-2">Action</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+
+<script>
+let key = "programs";
+
+function getData(){
+    return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+function saveData(data){
+    localStorage.setItem(key, JSON.stringify(data));
+    render();
+}
+
+function render(){
+    let data = getData();
+    document.getElementById("table").innerHTML =
+    data.map((d,i)=>`
+        <tr>
+            <td class="p-2">${d}</td>
+            <td class="p-2">
+                <button onclick="edit(${i})" class="bg-yellow-500 px-2 text-white">Edit</button>
+                <button onclick="del(${i})" class="bg-red-600 px-2 text-white">Delete</button>
+            </td>
+        </tr>
+    `).join("");
+}
+
+function addItem(){
+    let name = prompt("Program name:");
+    if(!name) return;
+    let data = getData();
+    data.push(name);
+    saveData(data);
+}
+
+function edit(i){
+    let data = getData();
+    let name = prompt("Edit:", data[i]);
+    if(!name) return;
+    data[i] = name;
+    saveData(data);
+}
+
+function del(i){
+    let data = getData();
+    data.splice(i,1);
+    saveData(data);
+}
+
+function search(){
+    let input = document.getElementById("search").value.toLowerCase();
+    document.querySelectorAll("#table tr").forEach(row=>{
+        row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+    });
+}
+
+render();
+</script>
+
+</body>
+</html>
